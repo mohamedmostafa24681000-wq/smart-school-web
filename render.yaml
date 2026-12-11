@@ -1,0 +1,25 @@
+# Render blueprint for Smart School.
+# The full app source is packed in source.tar.gz, split as base64 text
+# (part.aa .. part.ad) because the repository was filled through the web editor.
+# The build step rebuilds the archive, unpacks it, installs dependencies and
+# fills the demo database.
+# The free plan has no persistent disk, so the database resets to the demo
+# data on every restart or deploy.
+services:
+  - type: web
+    name: smart-school
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: cat part.aa part.ab part.ac part.ad > source.b64 && base64 -d source.b64 > source.tar.gz && tar xzf source.tar.gz && npm install && node scripts/seed-demo.js
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: AGENT_MODEL
+        value: openai/gpt-oss-120b
+      - key: NODE_VERSION
+        value: "22"
